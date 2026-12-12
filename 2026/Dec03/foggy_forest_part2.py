@@ -5,7 +5,11 @@ It looks like most people solved this the same way as I did.
 For the second part, I think I should do the same thing, but I will have to check all pairs of trees. 
 A neat trick I learned from reddit comments is that python supports complex numbers and I should use it. 
 It will make the complicated checks a bit easier. 
+
+#I have to admit, this was easier than I thought. All you need is to think abit, and it works so well. First try.
 '''
+
+
 #counterclockwise
 def rot90(d):
 	return -d.imag+1j*d.real
