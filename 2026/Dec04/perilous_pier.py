@@ -61,7 +61,6 @@ def how_many_instructions(barcode):
 
 	solved=False
 	m=1
-	# print(f'm={m}')
 
 	while not solved:
 		# print(f'm={m}')
@@ -85,11 +84,7 @@ def how_many_instructions(barcode):
 
 	return m
 
-
-
-if __name__=="__main__":
-	fname=sys.argv[1]
-
+def part1(fname):
 	lines=[]
 	with open(fname) as f:
 		for line in f:
@@ -112,5 +107,27 @@ if __name__=="__main__":
 		sum+=instr
 
 	print(f'final sum = {sum}')
+
+def part2(fname):
+	giant_barcode=''
+	with open(fname) as f:
+		for line in f:
+			giant_barcode+=line.strip()
+
+	# check the lenght of the longest barcode
+	print(len(giant_barcode))
+	print(giant_barcode)
+
+	instr=how_many_instructions(giant_barcode)
+	print(f'final_sum = {instr}')
+
+
+if __name__=="__main__":
+	fname=sys.argv[1]
+
+	# print('---part 1---')
+	# part1(fname)
+	print('---part 2---')
+	part2(fname)
 
 
