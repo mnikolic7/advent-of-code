@@ -19,13 +19,23 @@ import matplotlib.pylab as plt
 # This may not be necessary, assuming there is a solution. I can just go twice through the list.
 
 
+'''next day:
+# I realized that this is too complicated. I looked at
+https://www.reddit.com/r/adventofcode/comments/1yez2i0/2026_day_7_part_2_why_your_solution_for_part_2/
+[but only the post not the comments]
+that explains the full difficulty. 
 
+1) So first I need to re-implement this as a set of equations. That will work better and automatically
+it will let me analyze the converse statements. 
+
+2) this can be achieved by using the complex number support in python. So I need to rewrite this.
+I have to think about it for a second, and search for what tools exist already to solve linear algebra.
+
+'''
 def parse(lines):
 	## parse
-	at={}
-	rel={}
-	between={}
-	
+	instructions=[]
+
 	for line in lines:
 		#check if it is an at line
 		result=re.search(r"is at", line)
@@ -33,10 +43,10 @@ def parse(lines):
 			s=result.span()
 			key=line[:s[0]].strip()
 			values=tuple([int(x) for x in line[s[1]:].strip().split(',')]) #so pythonic.
-			# print(f'key={key}, val={values}')
-			at[key]=values
+			T='at'
+			instructions.append([T, key, values])
 
-		#from
+		#from - add to instructions
 		result=re.search(r"from",line)
 		if result:
 			s=result.span()
@@ -44,7 +54,8 @@ def parse(lines):
 			a=line[:s[0]].split(' ')
 			key=a[0]
 			values=tuple([int(x) for x in a[2].split(',')])
-			rel[key]=[reference, values]
+			T='from'
+			instructions.append([T,key, values, reference])
 
 		#between
 		result=re.search(r"between",line)
@@ -52,9 +63,11 @@ def parse(lines):
 			x=line.split(' ')
 			key=x[0]
 			values=(x[3],x[5])
-			between[key]=values
+			# between[key]=values
+			T='between'
+			instructions.append([T,key,x[3],x[5]]) # do this gnarly bad coding for quick solution
 
-	return at, rel, between
+	return instructions
 
 def printat():
 	global at
@@ -62,12 +75,16 @@ def printat():
 	for key, val in at.items():
 		print(f'{key} at {val}')
 
-def update_between():
+def update():
 	global at
-	global between
+	global instructions
 	global remaining
-	# between:
-	for key, val in between.items():
+	
+	for i in instructions:
+
+		if i[0]=='between'
+
+
 		valid=set(at)
 		if (val[0] in valid) and (val[1] in valid):
 			x1,y1=at[val[0]]
@@ -81,26 +98,6 @@ def update_between():
 			px,py=at[key]
 			ax.plot(px,py,'gs')
 
-def update_rel():
-	global at
-	global rel
-	global remaining
-	# rel
-	for key, val in rel.items():
-		reference=val[0]
-		if reference in set(at):
-			dx,dy=val[1]
-			xr,yr=at[reference]
-
-			at[key]=(xr+dx,yr+dy)
-			remaining.discard(key)
-			# print('-'*40)
-			# print(f'added rel: {key}')
-			# printat()
-			px,py=at[key]
-			ax.plot(px,py,'r*')
-
-
 
 if __name__=="__main__":
 	fname=sys.argv[1]
@@ -111,10 +108,23 @@ if __name__=="__main__":
 			lines.append(line.strip())
 
 	# print(lines)
-	at, rel, between = parse(lines)
-	remaining=set(rel) | set(between)
-	N=len(set(at) | set(rel) | set(between))
-	print(f'{N} items, but {len(lines)} instructions.')
+	instructions = parse(lines)
+	names=set()
+	at={}
+
+	for i in instructions:
+		T=i[0]
+		names.add(i[1])
+		if T=="at":
+			key=i[1]
+			vals=i[2]
+			at[key]=vals
+			instructions.remove[i]	
+
+	print(f'total items = {len(names)}')
+	print(f'there are currenty {len(at)} known positions.')
+	remaining = names - set(at)
+	print(f'there are currently {len(remaining)} unknown positions.')
 
 	## ok now, let's update what we can. 
 	fig,ax=plt.subplots(1,1, figsize=(8,6))
@@ -122,22 +132,14 @@ if __name__=="__main__":
 		ax.plot(val[0],val[1],'k.')
 
 	count=0
-	L=len(remaining)
-
-	while count<12:
-		update_rel()
-		update_between()
-		print(f'went {count} times through the loop')
-		count+=1
-		L=len(remaining)
-		print(f'len remaining: {L}')
+	update()
 
 	plt.show()
-	print(f'found {len(at)} out of {N}')
-	print(f'missing {N-len(at)} out of {N}')
-	# print(f'remaining {remaining}')
-	print(f'missing {len(remaining)} instructions out of {len(lines)}')
-	print(f'SHOVEL = {at['SHOVEL']}')
+	
+	print(f'total items = {len(names)}')
+	print(f'there are currenty {len(at)} known positions.')
+	remaining = names - set(at)
+	print(f'there are currently {len(remaining)} unknown positions.')
 
 
 	# printat()
